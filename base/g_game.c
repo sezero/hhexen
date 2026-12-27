@@ -1816,12 +1816,31 @@ static void G_DoPlayDemo (void)
 void G_TimeDemo (const char *name)
 {
 	skill_t	skill;
-	int	episode, map;
+	int	i, episode, map;
 
 	demobuffer = demo_p = (byte *) W_CacheLumpName (name, PU_STATIC);
 	skill = *demo_p++;
 	episode = *demo_p++;
 	map = *demo_p++;
+
+	for (i = 0; i < MAXPLAYERS; i++)
+	{
+#if (MAXPLAYERS > MAXPLAYERS_10)
+	/* see G_DoPlayDemo() */
+		if (oldwad_10 && i >= MAXPLAYERS_10)
+		{
+			playeringame[i] = 0;
+			PlayerClasses[i] = 0;
+			continue;
+		}
+#endif
+		playeringame[i] = *demo_p++;
+		PlayerClasses[i] = *demo_p++;
+	}
+
+	// Initialize world info, etc.
+	G_StartNewInit();
+
 	G_InitNew (skill, episode, map);
 	usergame = false;
 	demoplayback = true;
